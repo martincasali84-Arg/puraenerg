@@ -1,0 +1,9 @@
+127.0.0.1 - - [15/Feb/2026 10:50:10] "GET /?password=09018bb6-ffe1-4805-8a73-8e34b9a74a08 HTTP/1.1" 200 -
+172.16.0.1 - - [15/Feb/2026 10:50:11] "GET /?hideControls=true&password=09018bb6-ffe1-4805-8a73-8e34b9a74a08 HTTP/1.1" 200 -
+172.16.0.1 - - [15/Feb/2026 10:50:15] "GET /style.css HTTP/1.1" 200 -
+172.16.0.1 - - [15/Feb/2026 10:50:17] "GET /index.js HTTP/1.1" 200 -
+172.16.0.1 - - [15/Feb/2026 10:50:41] "GET /?_gl=1*c6rkzq*_gcl_au*OTMwMjI1MTU3LjE3NzExNTE1Mjc.*_ga*Mzc2MDAyNzMwLjE3NzExNTE1Mjc.*_ga_8NW18Q4WF2*czE3NzExNTE1MjgkbzEkZzEkdDE3NzExNTI0NzkkajYwJGwwJGgxNjY3MjU2ODIx&password=09018bb6-ffe1-4805-8a73-8e34b9a74a08 HTTP/1.1" 200 -
+172.16.0.1 - - [15/Feb/2026 10:50:42] "GET /style.css HTTP/1.1" 200 -
+172.16.0.1 - - [15/Feb/2026 10:50:44] "GET /index.js HTTP/1.1" 200 -
+172.16.0.1 - - [15/Feb/2026 10:50:55] code 404, message File not found
+172.16.0.1 - - [15/Feb/2026 10:50:55] "GET /favicon.ico HTTP/1.1" 404 -
