@@ -1,0 +1,17 @@
+backend:
+  name: git-gateway
+  branch: main # O la rama que uses
+
+media_folder: "images/uploads" # Donde se guardarán las fotos nuevas
+public_folder: "/images/uploads"
+
+collections:
+  - name: "productos"
+    label: "Productos"
+    folder: "data/productos" # Aquí se guardarán como archivos .json o .md
+    create: true
+    fields:
+      - {label: "Nombre del Producto", name: "title", widget: "string"}
+      - {label: "Precio", name: "price", widget: "number", value_type: "float"}
+      - {label: "Foto", name: "image", widget: "image"}
+      - {label: "Descripción", name: "body", widget: "markdown"}

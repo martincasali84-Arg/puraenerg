@@ -1,129 +1,38 @@
-// Variables globales
+// Variables Globales
 const header = document.getElementById('main-header');
 const backgroundMusic = document.getElementById('background-music');
 const musicToggle = document.getElementById('music-toggle');
 let isMusicPlaying = false;
 
-// Configuración de volumen muy bajo para música suave
-backgroundMusic.volume = 0.15;
-
-// Función para controlar la visibilidad del header según la sección
-function handleScroll() {
-    const inicioSection = document.getElementById('inicio');
-    const inicioRect = inicioSection.getBoundingClientRect();
-    
-    // Mostrar/ocultar header según si estamos en la sección inicio
-    if (inicioRect.bottom <= 100) {
-        header.classList.remove('hidden');
-    } else {
-        header.classList.add('hidden');
-    }
-}
-
-// Función para controlar la música de fondo
-function toggleMusic() {
-    if (isMusicPlaying) {
-        backgroundMusic.pause();
-        musicToggle.classList.remove('playing');
-        musicToggle.innerHTML = '<span>🔇</span>';
-    } else {
-        backgroundMusic.play();
-        musicToggle.classList.add('playing');
-        musicToggle.innerHTML = '<span>🎵</span>';
-    }
-    isMusicPlaying = !isMusicPlaying;
-}
-
-// Función para iniciar la música con la primera interacción del usuario
-function initMusic() {
-    document.addEventListener('click', function initOnClick() {
-        if (!isMusicPlaying) {
-            backgroundMusic.play().then(() => {
-                isMusicPlaying = true;
-                musicToggle.classList.add('playing');
-                musicToggle.innerHTML = '<span>🎵</span>';
-            }).catch(error => {
-                console.log('La reproducción automática fue bloqueada por el navegador');
-            });
-        }
-        document.removeEventListener('click', initOnClick);
-    }, { once: true });
-}
-
-// Función para navegación suave
-function smoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            const targetElement = document.querySelector(targetId);
-            
-            if (targetElement) {
-                const offset = 80; // Altura del header
-                const elementPosition = targetElement.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.pageYOffset - offset;
-                
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-}
-
-// Función para destacar la sección activa en el menú
-function highlightActiveSection() {
-    const sections = document.querySelectorAll('.section');
-    const navLinks = document.querySelectorAll('.nav-link');
-    
-    window.addEventListener('scroll', () => {
-        let current = '';
-        
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            if (pageYOffset >= (sectionTop - 200)) {
-                current = section.getAttribute('id');
-            }
-        });
-        
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href').slice(1) === current) {
-                link.classList.add('active');
-            }
-        });
-    });
-}
-
-// Inicialización
-document.addEventListener('DOMContentLoaded', function() {
-    // Ocultar header inicialmente si estamos en inicio
-    handleScroll();
-    
-    // Event listeners
-    window.addEventListener('scroll', handleScroll);
-    musicToggle.addEventListener('click', toggleMusic);
-    
-    // Inicializar funciones
-    smoothScroll();
-    highlightActiveSection();
-    
-    // Mostrar estado inicial del botón de música
-    musicToggle.innerHTML = '<span>🔇</span>';
-    
-    // Intentar iniciar música con primera interacción
-    initMusic();
-});
-
+// Cargar carrito desde LocalStorage
 let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
 
-// Función para agregar productos
+// --- FUNCIONES DEL CARRITO ---
+
 function addToWishlist(name, price) {
-    wishlist.push({ name, price });
+    const existingProduct = wishlist.find(item => item.name === name);
+
+    if (existingProduct) {
+        existingProduct.quantity += 1;
+    } else {
+        wishlist.push({ name, price: parseFloat(price), quantity: 1 });
+    }
+    
+    saveAndRefresh();
+}
+
+function removeFromWishlist(index) {
+    if (wishlist[index].quantity > 1) {
+        wishlist[index].quantity -= 1;
+    } else {
+        wishlist.splice(index, 1);
+    }
+    saveAndRefresh();
+}
+
+function saveAndRefresh() {
+    localStorage.setItem('wishlist', JSON.stringify(wishlist));
     updateWishlistUI();
-    saveWishlist();
 }
 
 function updateWishlistUI() {
@@ -131,51 +40,66 @@ function updateWishlistUI() {
     const itemsContainer = document.getElementById('wishlist-items');
     const totalSpan = document.getElementById('wishlist-total');
     
-    count.innerText = wishlist.length;
+    if(!count || !itemsContainer) return;
+
+    const totalQty = wishlist.reduce((acc, item) => acc + item.quantity, 0);
+    count.innerText = totalQty;
+    
     itemsContainer.innerHTML = '';
-    let total = 0;
+    let totalAcumulado = 0;
 
     wishlist.forEach((item, index) => {
-        total += item.price;
-        itemsContainer.innerHTML += `
-            <div class="wishlist-item">
-                <span>${item.name} - $${item.price}</span>
-                <button onclick="removeFromWishlist(${index})" style="color:red; border:none; background:none; cursor:pointer">Eliminar</button>
+        const subtotal = item.price * item.quantity;
+        totalAcumulado += subtotal;
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'wishlist-item';
+        itemDiv.innerHTML = `
+            <div class="wishlist-item-info">
+                <strong>${item.quantity}x ${item.name}</strong>
+                <small>$${item.price} c/u</small>
             </div>
+            <span class="wishlist-item-price">$${subtotal}</span>
+            <button class="btn-remove" onclick="removeFromWishlist(${index})">&times;</button>
         `;
+        itemsContainer.appendChild(itemDiv);
     });
-    totalSpan.innerText = total;
+    
+    totalSpan.innerText = totalAcumulado;
 }
 
-function removeFromWishlist(index) {
-    wishlist.splice(index, 1);
-    updateWishlistUI();
-    saveWishlist();
-}
-
-function saveWishlist() {
-    localStorage.setItem('wishlist', JSON.stringify(wishlist));
-}
-
-// Enviar a WhatsApp
+// --- WHATSAPP ---
 document.getElementById('send-whatsapp').addEventListener('click', () => {
     if (wishlist.length === 0) return alert("Tu lista está vacía");
     
     let message = "¡Hola! Quisiera realizar el siguiente pedido:\n\n";
-    let total = 0;
-    
     wishlist.forEach(item => {
-        message += `- ${item.name}: $${item.price}\n`;
-        total += item.price;
+        message += `• ${item.quantity}x ${item.name} ($${item.price} c/u) = $${item.price * item.quantity}\n`;
     });
+    message += `\n*Total: $${document.getElementById('wishlist-total').innerText}*`;
     
-    message += `\n*Total a abonar: $${total}*`;
-    
-    const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/5491167342470?text=${encodedMessage}`, '_blank');
+    window.open(`https://wa.me/5491167342470?text=${encodeURIComponent(message)}`, '_blank');
 });
 
-// Control del Modal
-const modal = document.getElementById('wishlist-modal');
-document.getElementById('open-wishlist').onclick = () => modal.style.display = "block";
-document.querySelector('.close-modal').onclick = () => modal.style.display = "none";
+// --- INICIALIZACIÓN Y EVENTOS ---
+document.addEventListener('DOMContentLoaded', () => {
+    updateWishlistUI();
+
+    // Modal
+    const modal = document.getElementById('wishlist-modal');
+    const openBtn = document.getElementById('open-wishlist');
+    const closeBtn = document.querySelector('.close-modal');
+
+    if(openBtn) openBtn.onclick = () => modal.style.display = "block";
+    if(closeBtn) closeBtn.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if(e.target == modal) modal.style.display = "none"; };
+
+    // Scroll Header
+    window.addEventListener('scroll', () => {
+        const inicioSection = document.getElementById('inicio');
+        if (inicioSection) {
+            const rect = inicioSection.getBoundingClientRect();
+            rect.bottom <= 100 ? header.classList.remove('hidden') : header.classList.add('hidden');
+        }
+    });
+});
